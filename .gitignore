@@ -1,0 +1,7 @@
+__pycache__/
+*.dat
+*.log
+*.exe
+numerov_central_polarization
+numerov_spinorbit_polarization
+numerov_spinorbit_pion_test

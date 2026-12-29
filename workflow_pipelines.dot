@@ -1,0 +1,42 @@
+digraph pipelines {
+  rankdir=TB; nodesep=0.3; ranksep=0.35; newrank=true; fontname="DejaVu Sans";
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, margin="0.10,0.06"];
+  edge [color="#444444", fontname="DejaVu Sans", fontsize=8];
+  subgraph cluster_A {
+    label="PIPELINE A  —  polarization_20.8_20.7/   (E_lab = 20.8 MeV for 14N, 20.7 MeV for 16O)"; labeljust=l; style="rounded,dashed"; color="#c0392b"; fontsize=12;
+    a1 [label="numerov_spinorbit_polarization.f90\nh = 0.003125 fm, N = 6400, lmax = 15", fillcolor="#dbe9f6"];
+    a2 [label="spin_wave_*.dat", shape=note, fillcolor="#ffffff"];
+    a3 [label="calculate_S_polarization.py", fillcolor="#dbe9f6"];
+    a4 [label="S_matrix_spinorbit.csv\n(+ column Elab_MeV)", shape=note, fillcolor="#fff3cd"];
+    a5 [label="compare_polarization_energy.py\n(stops if Elab_MeV ≠ 20.8 / 20.7)", fillcolor="#fbe3df"];
+    a6 [label="polarization_comparison.csv", shape=note, fillcolor="#ffffff"];
+    c1 [label="numerov_central_polarization.f90\nh = 0.00625 fm, N = 6400, lmax = 15", fillcolor="#dbe9f6"];
+    c2 [label="central_wave_*.dat", shape=note, fillcolor="#ffffff"];
+    c3 [label="calculate_S_central.py", fillcolor="#dbe9f6"];
+    c4 [label="S_matrix_central.csv\n(+ column Elab_MeV)", shape=note, fillcolor="#fff3cd"];
+    c5 [label="compare_polarization_central.py\n(stops if Elab_MeV ≠ 20.8 / 20.7)", fillcolor="#fbe3df"];
+    c6 [label="polarization_central_comparison.csv", shape=note, fillcolor="#ffffff"];
+    a7 [label="make_final_results.py", fillcolor="#dbe9f6"];
+    a8 [label="final_results/\nMAE, RMSE, sigma_R, figures", shape=folder, fillcolor="#dff2e3"];
+    a1->a2->a3->a4->a5->a6->a7;  c1->c2->c3->c4->c5->c6->a7;  a7->a8;
+  }
+  subgraph cluster_B {
+    label="PIPELINE B  —  xsec_21.02_20.93/   (E_lab = 21.02 MeV for 14N, 20.93 MeV for 16O)"; labeljust=l; style="rounded,dashed"; color="#1e8449"; fontsize=12;
+    b1 [label="numerov_spinorbit_pion_test.f90\nh = 0.00625 fm, N = 3200, lmax = 15", fillcolor="#dbe9f6"];
+    b2 [label="spin_wave_*.dat", shape=note, fillcolor="#ffffff"];
+    b3 [label="calculate_S_spinorbit.py", fillcolor="#dbe9f6"];
+    b4 [label="S_matrix_spinorbit.csv\n(+ column Elab_MeV)", shape=note, fillcolor="#fff3cd"];
+    b5 [label="compare_article_spinorbit.py\n(stops if Elab_MeV ≠ 21.02 / 20.93)", fillcolor="#dff2e3"];
+    b6 [label="spinorbit_comparison_metrics.csv\nspinorbit_comparison/*_points.csv\nfigures/", shape=folder, fillcolor="#dff2e3"];
+    b1->b2->b3->b4->b5->b6;
+  }
+  subgraph cluster_T {
+    label="Safeguards and tools  —  tools/"; labeljust=l; style="rounded"; color="#7f8c8d"; fontsize=11;
+    t1 [label="check_pipeline_consistency.py\nenergies in all sources and CSVs", fillcolor="#eeeeee"];
+    t2 [label="tag_smatrix_energy.py\ntags a legacy CSV after a sigma_R test", fillcolor="#eeeeee"];
+    t3 [label="MANIFEST.sha256\nintegrity of the delivered files", fillcolor="#eeeeee"];
+  }
+  art [label="Article\ntables and figures of Sections 4 and 5\n(tools/make_article_figures.py)", fillcolor="#ffe8b3"];
+  a8 -> art; b6 -> art;
+  t1 -> a4 [style=dotted, arrowhead=none]; t1 -> b4 [style=dotted, arrowhead=none];
+}
